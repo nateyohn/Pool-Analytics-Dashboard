@@ -7,7 +7,7 @@ An end-to-end analytics solution built to unify transactional data across facili
 
 > **Note on this repository:** The original project loads data into a Supabase (PostgreSQL) database that Power BI connects to directly. This public repo version simplifies that step: the ETL pipeline outputs cleaned CSVs (in `cleaned_data/`) instead of connecting to a live database, so anyone cloning this repo can run it without needing their own Supabase instance.
 
-> **Note on data:** This is a public repository, so the underlying data has been synthetically regenerated to protect member and business privacy. The statistical relationships (correlations, seasonal trends, lift percentages) are preserved from the original analysis performed for a real regional swim club.
+> **Note on data:** This is a public repository, so the data here is synthetic and exists only to demonstrate the pipeline and dashboard. It does not reproduce the statistical results from the original analysis. The figures reported below (r = 0.83, r = 0.51, +27%, etc.) come from the club's real records, which are not public.
 
 ![Dashboard Demo](docs/powerbi.gif)
 
@@ -23,11 +23,14 @@ An end-to-end analytics solution built to unify transactional data across facili
 - [About This Project](#about-this-project)
 
 ## Key Business Insights & Recommendations
-* **Check-ins Are the Strongest Predictor of Revenue (r = 0.83):** Statistical analysis revealed that facility check-ins are the strongest observed predictor of concession sales, outperforming pure weather metrics (e.g., temperature/heat index).
-  * *Recommendation:* Focus marketing strategies on driving member & guest check-ins. Implement a "Loyalty Perk" (e.g., *Visit 10 times, get 15% off at the Snack Shack*) to incentivize repeat visits.
-* **Food Truck Non-Cannibalization (+27% Attendance):** Historical event analysis showed that bringing external food trucks to the facility was associated with a **27% net increase in overall pool check-ins**, without cannibalizing native concession sales, yielding a net positive revenue impact.
-  * *Recommendation:* Expand the number of food truck events given the sizable uptick in attendance, which drives both food truck sales and concession sales.
-* **Inventory Stockout & Bundling Strategy:** Leveraged domain experience (lifeguard operations) alongside item-level sales distribution to identify consistent stockouts on top-selling concession items.
+
+> **Note:** The figures below (r = 0.83, r = 0.51, +27%, etc.) come from the original analysis of 4+ seasons of the club's real data. They will not reproduce from the synthetic sample data in this repository, which exists only to demonstrate the pipeline and dashboard. Recommendations were presented to the club's board in June, during the season, and are under consideration for next season.
+
+* **Check-ins Are the Strongest Predictor of Concession Revenue (r = 0.83):** Daily facility check-ins were the strongest observed predictor of concession sales. Weather was a weaker signal: temperature was the strongest of six weather variables tested, with only a moderate relationship to check-ins (r = 0.51).
+  * *Recommendation:* Since attendance drives sales, focus on driving member and guest check-ins. Implement an attendance-based loyalty perk (e.g., *Visit 10 times, get 15% off at the Snack Shack*) to reward repeat visits.
+* **Food Truck Events and Attendance (+27% Check-ins):** After controlling for day of week, peak days (4th of July) and weather, food truck days were associated with a **27% increase in overall pool check-ins**, with no evidence that outside vendors cannibalized native concession sales, indicating net-positive traffic.
+  * *Recommendation:* Expand the number of food truck events given the sizable uptick in attendance.
+* **Inventory Stockout Risk:** Combined domain experience (lifeguard operations) with item-level sales data to identify recurring stockouts of top-selling concession items.
   * *Recommendation:* Expand capacity of top-selling items (soft pretzels) to meet current demand and reduce sales lost to stockouts.
 
 ## Tech Stack & Architecture
@@ -38,6 +41,7 @@ An end-to-end analytics solution built to unify transactional data across facili
   * Fetched historical hourly weather data via the **Open-Meteo API** (temperature, precipitation, wind speed, feels-like calculations).
   * Outputs cleaned, structured CSVs to `cleaned_data/` for the dashboard to read directly.
 * **Semantic Modeling & Visualization (Power BI):** Loads the cleaned CSVs to build a Star Schema model, complete with custom DAX time-intelligence measures (YoY seasonal growth).
+
 > In the original production version of this project, the pipeline upserts directly into a Supabase (PostgreSQL) database that Power BI connects to live. This repo simplifies that step to local CSVs so it can be run without a database.
 
 ## Data Pipeline Architecture
@@ -67,7 +71,7 @@ Top-line KPIs (total snack shack sales, total check-ins, and total membership sa
 
 ### 2. Concession & Inventory Performance
 ![Concession Performance Page](docs/concessions.png)
-Total sales KPI with YoY growth, plus sales broken out by day of week, temperature, temperature bucket, item, and weather description. A day-by-hour sales matrix highlights peak and low sales windows (conditional formatting flags high/low cells), and an item-by-temperature-bucket table shows which products sell best under which conditions, the data behind the stockout/bundling recommendation above.
+Total sales KPI with YoY growth, plus sales broken out by day of week, temperature, temperature bucket, item, and weather description. A day-by-hour sales matrix highlights peak and low sales windows (conditional formatting flags high/low cells), and an item-by-temperature-bucket table shows which products sell best under which conditions, the data behind the stockout recommendation above.
 
 ### 3. Check-In & Attendance Analytics
 ![Check-In Analytics Page](docs/check_ins.png)
@@ -79,10 +83,15 @@ Total memberships sold and total membership revenue KPIs, each with YoY growth. 
 
 ---
 
+## SQL Analysis
+
+Queries used to check the findings above (top sellers and correlations) are in [`sql/`](sql/). They were written for the production PostgreSQL (Supabase) database and are included for reference.
+
 ## Repository Structure
 ```
 Pool-Analytics-Dashboard/
-├── scripts/               # Python ETL scripts (extraction, cleaning, weather API)
+├── scripts/               # Python ETL scripts (extraction, cleaning, weather API, food truck analysis)
+├── sql/                   # Analysis queries (PostgreSQL)
 ├── raw_fake_data/         # Synthetically regenerated source CSVs (MemberSplash, Square, weather)
 ├── cleaned_data/          # Cleaned/processed output from the ETL pipeline
 ├── dashboard/             # Power BI (.pbix) dashboard file
@@ -98,7 +107,9 @@ Pool-Analytics-Dashboard/
 
 * **Language:** Python 3.13
 * **ETL Libraries:** `pandas`, `numpy`, `requests`, `python-dateutil`, `openpyxl`
+* **Analysis Libraries:** `statsmodels`
 * **Database & Storage:** CSV (Supabase/PostgreSQL used in the original production version, not required to run this repo)
+* **Analysis:** SQL (PostgreSQL), used for ad hoc checks like top sellers and correlations
 * **Business Intelligence:** Power BI Desktop (DAX, Power Query)
 
 ---
@@ -107,7 +118,7 @@ Pool-Analytics-Dashboard/
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/natey/Pool-Analytics-Dashboard.git
+   git clone https://github.com/nateyohn/Pool-Analytics-Dashboard.git
    cd Pool-Analytics-Dashboard
    ```
 
@@ -124,13 +135,19 @@ Pool-Analytics-Dashboard/
 4. **Open the Power BI dashboard:**
    Open `dashboard/pool_data_analysis.pbix` in Power BI Desktop. It reads directly from the CSVs in `cleaned_data/`, so no database connection is required.
 
+5. **(Optional) Run the food truck analysis:**
+    ```bash
+    python scripts/food_truck_checkins_analysis.py
+    ```
+    Runs on the synthetic sample data; results are illustrative only.
+
 ## Future Improvements
 - **Automate ingestion:** Replace manual CSV exports from MemberSplash/Square with a scheduled API pull or scraper to eliminate manual extraction steps.
 - **Predictive modeling:** Layer in a forecasting model (e.g., attendance prediction based on weather + day-of-week) to move from descriptive to predictive analytics.
 - **Real-time refresh:** Migrate from manual/scheduled Power BI refresh to a streaming or near-real-time pipeline for same-day operational decisions.
 
 ## About This Project
-This project was built to analyze 4+ seasons of real attendance, sales, and weather data for a regional swim club, with findings and strategy recommendations presented directly to the club's executive board. Underlying data in this public repository has been synthetically regenerated to protect member and business privacy. Statistical relationships (correlations, seasonal trends, lift percentages) are preserved from the original analysis.
+This project was built to analyze 4+ seasons of real attendance, sales, and weather data for a regional swim club, with findings and strategy recommendations presented directly to the club's executive board. Underlying data in this public repository has been synthetically regenerated to protect member and business privacy.
 
 Built by Nate Yohn, Information Systems & Analytics student at Shippensburg University.
 📧 nate.m.yohn@gmail.com | [LinkedIn](https://www.linkedin.com/in/nate-yohn-54763524a/)
