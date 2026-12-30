@@ -33,7 +33,7 @@ An end-to-end analytics and forecasting solution built to unify transactional da
   - *Recommendation:* Expand the number of food truck events given the net-positive traffic lift.
 - **Inventory Stockout Risk:** Combined domain experience (lifeguard operations) with item-level sales data to identify recurring stockouts of top-selling concession items.
   - *Recommendation:* Expand capacity of top-selling items (soft pretzels) to meet peak demand and reduce sales lost to stockouts.
-- **Projected Lifeguard Staffing Savings (~40–170 hrs / ~$530–$2,200 per season):** Replaced a static 6-to-7-guard seasonal schedule with dynamic, forecast-driven staffing tiers. Based on 4–4.5 hr shifts, a conservative 2-hr early-cut floor on slow days, and a $13/hr blended wage baseline, dynamic tiering projects ~40–170 avoidable guard-hours per season while maintaining a safety-biased staffing buffer.
+- **Projected Lifeguard Staffing Savings (~40–170 hrs / ~$530–$2,200 per season):** Replaced a static 6-to-7-guard seasonal schedule with dynamic, forecast-driven staffing tiers. Based on 4–4.5 hr shifts, a conservative 2-hr early-cut floor on slow days, and a $13/hr blended wage baseline, dynamic tiering projects ~40–170 avoidable idle guard hours on slow days (23.7%) over staffed that can be saved or reallocated toward peak coverage.
 
 ## Predictive Forecasting & Staffing Model
 
